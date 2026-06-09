@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>GEO MVP 产品同步 Dashboard</title>
+<style>
+:root{
+  --bg:#f8fafc;
+  --card:#ffffff;
+  --ink:#0f172a;
+  --sub:#475569;
+  --muted:#64748b;
+  --line:#e2e8f0;
+  --blue:#2563eb;
+  --blue-soft:#eff6ff;
+  --green:#16a34a;
+  --green-soft:#ecfdf5;
+  --yellow:#d97706;
+  --yellow-soft:#fffbeb;
+  --red:#dc2626;
+  --red-soft:#fef2f2;
+  --gray:#94a3b8;
+  --gray-soft:#f8fafc;
+  --nav-w:220px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",Arial,sans-serif;background:linear-gradient(180deg,#f8fbff 0,#f8fafc 240px,#f8fafc 100%);color:var(--ink);line-height:1.65}
+a{color:inherit;text-decoration:none}
+.side-nav{position:fixed;left:0;top:0;width:var(--nav-w);height:100vh;background:#0f172a;color:#e2e8f0;border-right:1px solid rgba(255,255,255,.08);padding:20px 16px;overflow:auto;z-index:10}
+.side-nav-logo{padding:10px 8px 18px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:18px}
+.side-nav-logo-kicker{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#94a3b8}
+.side-nav-logo-title{font-size:18px;font-weight:700;line-height:1.35;margin-top:8px;color:#fff}
+.side-nav-logo-sub{font-size:12px;color:#cbd5e1;margin-top:8px}
+.side-nav-section-label{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#94a3b8;margin:14px 8px 8px}
+.side-nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:#cbd5e1;font-size:14px;margin-bottom:4px}
+.side-nav-item:hover,.side-nav-item.active{background:rgba(37,99,235,.16);color:#fff}
+.side-nav-dot{width:7px;height:7px;border-radius:50%;background:#60a5fa;flex:none}
+.side-nav-footer{margin-top:18px;padding:14px 8px 0;border-top:1px solid rgba(255,255,255,.08);font-size:12px;color:#94a3b8;line-height:1.7}
+.mobile-nav{display:none;position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:12px 16px}
+.mobile-nav-title{font-size:14px;font-weight:700}
+.mobile-nav-links{display:flex;gap:8px;overflow:auto;margin-top:10px;padding-bottom:2px}
+.mobile-nav-links a{white-space:nowrap;padding:7px 12px;border:1px solid var(--line);border-radius:999px;font-size:12px;color:var(--sub);background:#fff}
+.main{margin-left:var(--nav-w);padding:34px 24px 72px}
+.container{max-width:1160px;margin:0 auto}
+.hero-panel{padding:34px;border:1px solid #dbeafe;border-radius:28px;background:radial-gradient(circle at top right,#dbeafe 0,#fff 40%,#fff 100%);box-shadow:0 18px 44px rgba(15,23,42,.08)}
+.kicker{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:var(--blue-soft);color:var(--blue);font-size:13px;font-weight:700}
+h1{font-size:40px;line-height:1.18;margin:18px 0 12px}
+.subtitle{max-width:820px;font-size:17px;color:var(--sub);margin:0}
+.meta-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.pill{padding:8px 12px;background:#fff;border:1px solid var(--line);border-radius:999px;font-size:13px;color:#334155}
+.grid{display:grid;gap:16px}
+.grid-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+section{margin-top:26px;padding:28px;border:1px solid var(--line);border-radius:24px;background:var(--card);box-shadow:0 10px 28px rgba(15,23,42,.04)}
+section h2{font-size:24px;line-height:1.3;margin:0 0 14px}
+.section-intro{font-size:15px;color:var(--sub);margin:0 0 18px}
+.card{border:1px solid var(--line);border-radius:18px;padding:18px;background:#fff}
+.kpi-card .label{font-size:13px;color:var(--muted)}
+.kpi-card .value{font-size:30px;font-weight:800;margin-top:6px}
+.kpi-card .desc{font-size:13px;color:var(--sub);margin-top:8px}
+.bar{height:10px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin-top:10px}
+.fill{height:100%;border-radius:999px;background:var(--blue)}
+.fill.green{background:var(--green)}
+.fill.yellow{background:var(--yellow)}
+.fill.red{background:var(--red)}
+.label-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.badge.blue{background:var(--blue-soft);color:var(--blue)}
+.badge.green{background:var(--green-soft);color:var(--green)}
+.badge.yellow{background:var(--yellow-soft);color:var(--yellow)}
+.badge.red{background:var(--red-soft);color:var(--red)}
+.badge.gray{background:#f1f5f9;color:#475569}
+.callout,.riskbox,.okbox{padding:16px 18px;border-radius:18px;margin-top:14px}
+.callout{background:var(--yellow-soft);border:1px solid #fde68a;color:#78350f}
+.riskbox{background:var(--red-soft);border:1px solid #fecaca;color:#7f1d1d}
+.okbox{background:var(--green-soft);border:1px solid #bbf7d0;color:#14532d}
+.scope-col h3,.module-card h3,.role-card h3,.milestone-card h3{font-size:18px;margin:0 0 10px}
+.scope-col ul,.module-card ul,.role-card ul,.priority-card ul,.risk-list{margin:10px 0 0;padding-left:18px;color:var(--sub)}
+.scope-col li,.module-card li,.role-card li,.priority-card li,.risk-list li{margin:6px 0}
+.flow-step{position:relative;padding-left:22px}
+.flow-step:before{content:"";position:absolute;left:0;top:6px;width:10px;height:10px;border-radius:50%;background:var(--blue)}
+.flow-step:after{content:"";position:absolute;left:4px;top:22px;bottom:-18px;width:2px;background:#dbeafe}
+.flow-step:last-child:after{display:none}
+.flow-step h3{margin:0 0 8px;font-size:18px}
+.flow-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.meta-box{padding:12px 14px;border-radius:14px;background:var(--gray-soft);border:1px solid var(--line)}
+.meta-box strong{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+.module-card{display:flex;flex-direction:column;gap:10px}
+.key-value{display:grid;gap:8px}
+.key-value div{padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#f8fafc;font-size:14px;color:var(--sub)}
+.key-value strong{color:var(--ink);margin-right:6px}
+.milestone-card,.priority-card,.role-card{height:100%}
+.priority-card{border-top:4px solid var(--blue)}
+.priority-card.p1{border-top-color:var(--yellow)}
+.priority-card.p2{border-top-color:var(--gray)}
+.table{width:100%;border-collapse:collapse;margin-top:10px;overflow:hidden;border-radius:14px}
+.table th,.table td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:14px}
+.table th{background:#f8fafc;color:#475569;font-size:13px}
+.table tr:last-child td{border-bottom:none}
+.update-note{font-size:13px;color:var(--muted);margin-top:10px}
+.footer{padding:28px 0 0;text-align:center;font-size:13px;color:#94a3b8}
+@media (max-width: 980px){
+  .side-nav{display:none}
+  .mobile-nav{display:block}
+  .main{margin-left:0;padding:18px 14px 60px}
+  .grid-4,.grid-3,.grid-2,.flow-meta{grid-template-columns:1fr}
+  .hero-panel,section{padding:22px}
+  h1{font-size:30px}
+  .subtitle{font-size:15px}
+}
+</style>
+</head>
+<body>
+<nav class="mobile-nav">
+  <div class="mobile-nav-title">GEO MVP 产品同步</div>
+  <div class="mobile-nav-links">
+    <a href="#overview">总览</a>
+    <a href="#scope">MVP 边界</a>
+    <a href="#loop">产品闭环</a>
+    <a href="#modules">模块定义</a>
+    <a href="#progress">进度</a>
+    <a href="#roles">角色分工</a>
+    <a href="#risks">风险与更新</a>
+  </div>
+</nav>
+
+<aside class="side-nav">
+  <div class="side-nav-logo">
+    <div class="side-nav-logo-kicker">GEO MVP Product Sync</div>
+    <div class="side-nav-logo-title">GEO MVP 产品同步 Dashboard</div>
+    <div class="side-nav-logo-sub">围绕“诊断—优化—复测”最小闭环的统一同步页</div>
+  </div>
+  <div class="side-nav-section-label">导航</div>
+  <a class="side-nav-item active" href="#overview"><span class="side-nav-dot"></span>总览</a>
+  <a class="side-nav-item" href="#scope"><span class="side-nav-dot"></span>MVP 边界</a>
+  <a class="side-nav-item" href="#loop"><span class="side-nav-dot"></span>产品闭环</a>
+  <a class="side-nav-item" href="#modules"><span class="side-nav-dot"></span>模块定义</a>
+  <a class="side-nav-item" href="#progress"><span class="side-nav-dot"></span>进度与优先级</a>
+  <a class="side-nav-item" href="#roles"><span class="side-nav-dot"></span>角色分工</a>
+  <a class="side-nav-item" href="#risks"><span class="side-nav-dot"></span>风险与更新</a>
+  <div class="side-nav-footer">
+    当前版本：首版静态同步页示意<br/>
+    重点目标：先统一口径，再推进工程化
+  </div>
+</aside>
+
+<main class="main">
+  <div class="container">
+    <header class="hero-panel" id="overview">
+      <div class="kicker">GEO MVP 产品同步</div>
+      <h1>让所有团队一眼看懂：<br/>这个产品要做什么、做到哪、接下来做什么</h1>
+      <p class="subtitle">这页不是排期表，而是 GEO MVP 的统一同步页。它用一个口径同时服务决策层、产品、技术、公关，让大家围绕同一个最小闭环推进：为 To B 客户快速产出诊断报告，并完成一次内容优化与一次复测反馈。</p>
+      <div class="meta-row">
+        <span class="pill">产品定位：GEO 诊断与优化工具</span>
+        <span class="pill">当前阶段：MVP 定义完成 / P0 工程化中</span>
+        <span class="pill">下一个里程碑：首个客户诊断报告可复制生成</span>
+        <span class="pill">当前优先级：先打通品牌配置 → QuerySet → 报告输出</span>
+      </div>
+    </header>
+
+    <section>
+      <h2>当前总览</h2>
+      <p class="section-intro">先回答管理层最关心的 4 个问题：产品是什么、当前做到哪、下一步做什么、现在最大的风险是什么。</p>
+      <div class="grid grid-4">
+        <div class="card kpi-card">
+          <div class="label">产品目标</div>
+          <div class="value">最小闭环</div>
+          <div class="desc">跑通“诊断 → 优化 → 复测”，不是一次性报告展示。</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="label">当前阶段</div>
+          <div class="value" style="color:var(--blue)">P0 工程化</div>
+          <div class="desc">关键模块已定义，正在将核心流程固化成可复用能力。</div>
+          <div class="bar"><div class="fill" style="width:58%"></div></div>
+        </div>
+        <div class="card kpi-card">
+          <div class="label">当前验证客户数</div>
+          <div class="value" style="color:var(--green)">1 个起步</div>
+          <div class="desc">目标不是铺量，而是先做出首个可复制的客户闭环样板。</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="label">下一关键动作</div>
+          <div class="value" style="color:var(--yellow)">报告可复制</div>
+          <div class="desc">优先确保不同客户都能稳定生成同结构的诊断报告。</div>
+        </div>
+      </div>
+      <div class="callout"><strong>一句话结论：</strong>当前不是追求功能做全，而是先把“品牌配置、问题集生成、诊断报告输出”三段做成可交付、可复用、可扩展的最小工程闭环。</div>
+    </section>
+
+    <section id="scope">
+      <h2>MVP 边界</h2>
+      <p class="section-intro">这一部分用来统一产品范围，避免做成“什么都想做”的大而全平台。</p>
+      <div class="grid grid-3">
+        <div class="card scope-col">
+          <div class="label-row"><span class="badge red">MVP 内且必须工程化</span></div>
+          <h3>先做成稳定能力</h3>
+          <ul>
+            <li>品牌配置结构化（CompanyConfig）</li>
+            <li>QuerySet 生成与业务视角注入（QuerySetBuilder）</li>
+            <li>诊断执行与报告输出（InspectionRunner / MetricsEngine / RecommendationEngine / ReportRenderer）</li>
+          </ul>
+        </div>
+        <div class="card scope-col">
+          <div class="label-row"><span class="badge yellow">MVP 内但可先半人工</span></div>
+          <h3>先支撑闭环成立</h3>
+          <ul>
+            <li>内容合规校验</li>
+            <li>优化建议承接与发布动作</li>
+            <li>一次基础复测与前后对比反馈</li>
+            <li>首轮案例沉淀与效果说明</li>
+          </ul>
+        </div>
+        <div class="card scope-col">
+          <div class="label-row"><span class="badge gray">明确后置</span></div>
+          <h3>不是当前阶段目标</h3>
+          <ul>
+            <li>完整内容生产界面</li>
+            <li>精细归因模型</li>
+            <li>自研模型自动优化</li>
+            <li>垂类深度扩展能力</li>
+          </ul>
+        </div>
+      </div>
+      <div class="okbox"><strong>当前口径：</strong>MVP 要解决的是“快速为不同 To B 客户产出诊断报告，并支撑一次优化与一次复测”，不是一步到位做完整内容平台。</div>
+    </section>
+
+    <section id="loop">
+      <h2>产品闭环</h2>
+      <p class="section-intro">所有团队都应该围绕同一条主链路协作，而不是只盯自己的局部任务。</p>
+      <div class="grid" style="gap:22px">
+        <div class="flow-step card">
+          <h3>1. 品牌配置</h3>
+          <p>输入官网、品牌名、行业和产品信息，生成结构化品牌资料，作为后续诊断入口。</p>
+          <div class="flow-meta">
+            <div class="meta-box"><strong>输入</strong>官网、品牌名、行业、产品信息</div>
+            <div class="meta-box"><strong>输出</strong>CompanyConfig</div>
+            <div class="meta-box"><strong>当前状态</strong>已定义，待工程化固化</div>
+            <div class="meta-box"><strong>是否工程化</strong>必须</div>
+          </div>
+        </div>
+        <div class="flow-step card">
+          <h3>2. QuerySet 生成</h3>
+          <p>把行业、场景、客户视角转成可复用的问题集合，保证后续诊断覆盖关键业务语境。</p>
+          <div class="flow-meta">
+            <div class="meta-box"><strong>输入</strong>行业、场景、目标客户、产品线</div>
+            <div class="meta-box"><strong>输出</strong>QuerySet</div>
+            <div class="meta-box"><strong>当前状态</strong>方向明确，标准待进一步收敛</div>
+            <div class="meta-box"><strong>是否工程化</strong>必须</div>
+          </div>
+        </div>
+        <div class="flow-step card">
+          <h3>3. 诊断报告生成</h3>
+          <p>对巡检结果进行解析、计算指标，并输出结构化客户诊断报告。</p>
+          <div class="flow-meta">
+            <div class="meta-box"><strong>输入</strong>配置、问题集、巡检结果</div>
+            <div class="meta-box"><strong>输出</strong>report.html / payload.json</div>
+            <div class="meta-box"><strong>当前状态</strong>有样例，需模板化和流程化</div>
+            <div class="meta-box"><strong>是否工程化</strong>必须</div>
+          </div>
+        </div>
+        <div class="flow-step card">
+          <h3>4. 内容优化承接</h3>
+          <p>把诊断中的短板映射为可执行的内容动作，而不是停留在“发现问题”。</p>
+          <div class="flow-meta">
+            <div class="meta-box"><strong>输入</strong>指标短板、竞品信号、信源情况</div>
+            <div class="meta-box"><strong>输出</strong>优化建议清单</div>
+            <div class="meta-box"><strong>当前状态</strong>可先轻量支撑</div>
+            <div class="meta-box"><strong>是否工程化</strong>先半人工</div>
+          </div>
+        </div>
+        <div class="flow-step card">
+          <h3>5. 复测反馈</h3>
+          <p>对优化前后结果做对比，判断是否改善正向曝光，并为下一轮动作提供依据。</p>
+          <div class="flow-meta">
+            <div class="meta-box"><strong>输入</strong>复测数据</div>
+            <div class="meta-box"><strong>输出</strong>前后对比结果、下一轮动作建议</div>
+            <div class="meta-box"><strong>当前状态</strong>基础版定义中</div>
+            <div class="meta-box"><strong>是否工程化</strong>先基础版</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="modules">
+      <h2>模块定义</h2>
+      <p class="section-intro">模块命名与 SOP 主链路保持一致，用同一个口径同时表达产品定义和工程状态。</p>
+      <div class="grid grid-2">
+        <div class="card module-card">
+          <div class="label-row"><span class="badge red">P0</span><span class="badge blue">必须工程化</span></div>
+          <h3>品牌配置模块</h3>
+          <div class="key-value">
+            <div><strong>目标：</strong>把客户基础信息结构化，作为诊断入口</div>
+            <div><strong>输入：</strong>官网、品牌名、行业、产品信息</div>
+            <div><strong>输出：</strong>CompanyConfig</div>
+            <div><strong>当前状态：</strong>工程化中</div>
+          </div>
+        </div>
+        <div class="card module-card">
+          <div class="label-row"><span class="badge red">P0</span><span class="badge blue">必须工程化</span></div>
+          <h3>QuerySet 模块</h3>
+          <div class="key-value">
+            <div><strong>目标：</strong>形成可复用的业务问题集合</div>
+            <div><strong>输入：</strong>行业、场景、产品线、目标客户</div>
+            <div><strong>输出：</strong>QuerySet</div>
+            <div><strong>当前状态：</strong>标准待收敛</div>
+          </div>
+        </div>
+        <div class="card module-card">
+          <div class="label-row"><span class="badge red">P0</span><span class="badge blue">必须工程化</span></div>
+          <h3>诊断报告模块</h3>
+          <div class="key-value">
+            <div><strong>目标：</strong>稳定生成结构化诊断报告</div>
+            <div><strong>输入：</strong>配置 + QuerySet + 巡检结果</div>
+            <div><strong>输出：</strong>report.html / payload.json</div>
+            <div><strong>当前状态：</strong>核心流程待模板化</div>
+          </div>
+        </div>
+        <div class="card module-card">
+          <div class="label-row"><span class="badge yellow">P1</span><span class="badge yellow">可先轻量</span></div>
+          <h3>优化建议模块</h3>
+          <div class="key-value">
+            <div><strong>目标：</strong>把诊断结论转成可执行动作</div>
+            <div><strong>输入：</strong>指标短板、竞品、信源、情绪等分析结果</div>
+            <div><strong>输出：</strong>优化建议清单</div>
+            <div><strong>当前状态：</strong>先保证能给建议，再提升精度</div>
+          </div>
+        </div>
+        <div class="card module-card">
+          <div class="label-row"><span class="badge yellow">P1</span><span class="badge yellow">先基础版</span></div>
+          <h3>复测反馈模块</h3>
+          <div class="key-value">
+            <div><strong>目标：</strong>验证优化是否带来改善</div>
+            <div><strong>输入：</strong>复测数据</div>
+            <div><strong>输出：</strong>前后对比结果、下轮动作建议</div>
+            <div><strong>当前状态：</strong>基础版定义中</div>
+          </div>
+        </div>
+        <div class="card module-card">
+          <div class="label-row"><span class="badge gray">支撑模块</span><span class="badge gray">沿用 SOP</span></div>
+          <h3>诊断执行与指标计算</h3>
+          <div class="key-value">
+            <div><strong>目标：</strong>完成巡检执行、结果解析和指标计算</div>
+            <div><strong>包含：</strong>InspectionRunner / MetricsEngine / RecommendationEngine / ReportRenderer</div>
+            <div><strong>作用：</strong>把报告从单个 demo 升级为可复用生成能力</div>
+            <div><strong>当前状态：</strong>待串成稳定流程</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="progress">
+      <h2>进度与优先级</h2>
+      <p class="section-intro">这里不按零散任务罗列，而是按阶段和优先级同步“现在在哪”“接下来先做什么”。</p>
+      <div class="grid grid-2">
+        <div class="card">
+          <h3>阶段里程碑</h3>
+          <div class="grid" style="gap:12px;margin-top:14px">
+            <div class="card milestone-card">
+              <div class="label-row"><span class="badge green">已完成</span></div>
+              <h3>Phase 0：MVP 定义收敛</h3>
+              <p>明确产品目标、范围和主链路，统一各团队口径。</p>
+            </div>
+            <div class="card milestone-card">
+              <div class="label-row"><span class="badge blue">进行中</span></div>
+              <h3>Phase 1：P0 能力工程化</h3>
+              <p>打通品牌配置、QuerySet、报告输出，形成首版稳定链路。</p>
+            </div>
+            <div class="card milestone-card">
+              <div class="label-row"><span class="badge gray">未开始</span></div>
+              <h3>Phase 2：首轮客户验证</h3>
+              <p>把报告能力用于真实客户，验证是否能稳定复用。</p>
+            </div>
+            <div class="card milestone-card">
+              <div class="label-row"><span class="badge gray">未开始</span></div>
+              <h3>Phase 3：优化与复测闭环</h3>
+              <p>支撑一次优化动作和一次复测反馈，形成完整闭环证明。</p>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>优先级队列</h3>
+          <div class="grid" style="gap:12px;margin-top:14px">
+            <div class="card priority-card">
+              <div class="label-row"><span class="badge red">P0 必做</span></div>
+              <ul>
+                <li>品牌配置结构化</li>
+                <li>QuerySet 工程化</li>
+                <li>诊断报告模板化与稳定输出</li>
+              </ul>
+            </div>
+            <div class="card priority-card p1">
+              <div class="label-row"><span class="badge yellow">P1 增强</span></div>
+              <ul>
+                <li>优化建议映射</li>
+                <li>基础复测机制</li>
+                <li>内容合规兜底</li>
+              </ul>
+            </div>
+            <div class="card priority-card p2">
+              <div class="label-row"><span class="badge gray">P2 后置</span></div>
+              <ul>
+                <li>内容生产界面</li>
+                <li>精细归因模型</li>
+                <li>垂类扩展能力</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="callout"><strong>当前推进原则：</strong>先让 P0 能力可用、可交付、可复制，再逐步增强闭环深度，不在现阶段追求完整平台形态。</div>
+    </section>
+
+    <section id="roles">
+      <h2>角色分工</h2>
+      <p class="section-intro">让每个团队知道自己当前负责什么、依赖什么、下一步要交付什么。</p>
+      <div class="grid grid-2">
+        <div class="card role-card">
+          <div class="label-row"><span class="badge blue">决策层</span></div>
+          <h3>确认边界与资源优先级</h3>
+          <ul>
+            <li><strong>当前职责：</strong>确认 MVP 边界、首轮客户验证节奏、资源优先级</li>
+            <li><strong>当前依赖：</strong>产品输出清晰闭环定义与阶段目标</li>
+            <li><strong>下一步交付：</strong>确认首个客户验证路径与优先级顺序</li>
+          </ul>
+        </div>
+        <div class="card role-card">
+          <div class="label-row"><span class="badge blue">产品</span></div>
+          <h3>定义范围与完成标准</h3>
+          <ul>
+            <li><strong>当前职责：</strong>收敛模块边界、统一优先级、定义验收口径</li>
+            <li><strong>当前依赖：</strong>技术评估工程化路径与可行性</li>
+            <li><strong>下一步交付：</strong>冻结 P0 范围与报告输出结构</li>
+          </ul>
+        </div>
+        <div class="card role-card">
+          <div class="label-row"><span class="badge blue">技术</span></div>
+          <h3>完成 P0 核心能力工程化</h3>
+          <ul>
+            <li><strong>当前职责：</strong>打通 CompanyConfig、QuerySet、诊断报告的最小链路</li>
+            <li><strong>当前依赖：</strong>QuerySet 标准和报告结构稳定</li>
+            <li><strong>下一步交付：</strong>首版可复制的诊断报告生成能力</li>
+          </ul>
+        </div>
+        <div class="card role-card">
+          <div class="label-row"><span class="badge blue">公关 / 内容</span></div>
+          <h3>承接优化动作与复测回流</h3>
+          <ul>
+            <li><strong>当前职责：</strong>配合承接优化建议，执行内容发布与案例沉淀</li>
+            <li><strong>当前依赖：</strong>产品输出清晰的优化建议结构和优先级</li>
+            <li><strong>下一步交付：</strong>配合完成一次优化动作与一次基础复测观察</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="risks">
+      <h2>风险与更新</h2>
+      <p class="section-intro">同步页不只报喜，也要让当前卡点和待决策项显式可见。</p>
+      <div class="grid grid-2">
+        <div class="card">
+          <h3>当前阻塞与待决策</h3>
+          <ul class="risk-list">
+            <li>QuerySet 是否已经收敛成可复用标准</li>
+            <li>报告模板是否已固定结构并可服务多客户</li>
+            <li>内容合规先走规则兜底还是人工审核</li>
+            <li>复测周期按周定义还是按单次动作定义</li>
+          </ul>
+          <div class="riskbox"><strong>关键风险：</strong>如果问题集标准不稳定，报告就不可复制；如果优化建议不可执行，产品会停在“只会诊断”；如果复测口径不统一，就无法证明产品价值。</div>
+        </div>
+        <div class="card">
+          <h3>更新记录</h3>
+          <table class="table">
+            <tr>
+              <th>更新时间</th>
+              <th>更新人</th>
+              <th>变更摘要</th>
+              <th>状态变化</th>
+            </tr>
+            <tr>
+              <td>2026-06-09</td>
+              <td>产品/协同页首版</td>
+              <td>将页面口径从“排期表”切换为“产品同步页”</td>
+              <td>MVP 边界已统一</td>
+            </tr>
+            <tr>
+              <td>2026-06-09</td>
+              <td>首版内容整理</td>
+              <td>补齐总览、边界、闭环、角色、风险区块</td>
+              <td>P0 工程化进行中</td>
+            </tr>
+          </table>
+          <p class="update-note">建议后续每次同步只更新状态、优先级和阻塞项，避免页面重新变成排期清单。</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer">GEO MVP 产品同步 Dashboard · 首版示意页面</div>
+  </div>
+</main>
+</body>
+</html>
